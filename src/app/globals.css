@@ -106,3 +106,28 @@ input[type="range"] { padding: 0; border: none; accent-color: var(--pink); heigh
 ::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-track { background: #0a0709; }
 ::-webkit-scrollbar-thumb { background: #3a2230; border-radius: 9px; }
+
+/* Public-facing editorial identity; the research lab retains the legacy utilities. */
+.site-shell {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(900px 720px at 85% 7%, rgba(116, 18, 38, .22), transparent 70%),
+    radial-gradient(700px 680px at 3% 57%, rgba(80, 20, 31, .14), transparent 75%),
+    #10080b;
+}
+.site-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: .075;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+}
+.site-display { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.035em; }
+.site-display em { font-weight: 400; }
+.site-kicker { color: #cea876; font-size: 10px; font-weight: 600; letter-spacing: .23em; text-transform: uppercase; }
+.site-nav { color: #c4aeb0; font-size: 11px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; white-space: nowrap; transition: color .2s ease; }
+.site-nav:hover { color: #f1d6cc; }
+a:focus-visible, button:focus-visible { outline: 2px solid #e88a9a; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .site-shell * { transition-duration: .01ms !important; } }

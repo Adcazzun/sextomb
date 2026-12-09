@@ -3,8 +3,22 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sex Tomb · Independent Robinhood Chain Protocol Concept",
-  description: "Independent high-risk protocol concept: SEX targets 0.001 ETH, PUSSYSHARE and DICKBOND. Genesis planning and risk documents only. No live deposits, audited deployment or guaranteed peg.",
+  metadataBase: new URL("https://sextomb.vercel.app"),
+  title: "Sex Tomb | Independent DeFi Protocol",
+  description: "Sex Tomb is an independent DeFi protocol in development on Robinhood Chain. Three tokens, one algorithmic target. No live deposits, no guaranteed peg. Very high risk.",
+  openGraph: {
+    title: "Sex Tomb · Before the peg, the proof",
+    description: "An independent DeFi protocol in development. No live deposits. The SEX/ETH target is not guaranteed.",
+    type: "website",
+    siteName: "Sex Tomb",
+    images: [{ url: "/api/art/sex-tomb-x.png", width: 1600, height: 900, alt: "Sex Tomb cinematic pre-launch card" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sex Tomb · Before the peg, the proof",
+    description: "Independent DeFi protocol in development. No live deposits. Very high risk.",
+    images: ["/api/art/sex-tomb-x.png"],
+  },
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },

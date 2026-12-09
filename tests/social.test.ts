@@ -11,7 +11,8 @@ const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const context = (name: string) => ({ params: Promise.resolve({ name }) });
 
 test("all homepage scenes are served from compiled source, not from public/", async () => {
-  assert.equal(Object.keys(SCENES).length, 6);
+  assert.equal(Object.keys(SCENES).length, 7);
+  assert.equal(SCENES["profile.jpg"], "hero");
   for (const name of Object.keys(SCENES)) {
     const key = SCENES[name];
     assert.ok(ART_DATA[key]?.length > 1000);

@@ -2,6 +2,7 @@ import { ART_DATA } from "@/lib/art-data";
 
 export const SCENES: Record<string, string> = {
   "hero.jpg": "hero",
+  "profile.jpg": "hero",
   "red-room.jpg": "redRoom",
   "after-hours.jpg": "afterHours",
   "room-moon.jpg": "roomMoon",

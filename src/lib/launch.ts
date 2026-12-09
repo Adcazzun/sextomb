@@ -5,7 +5,7 @@ export const DEX_DECISION = {
   testnetChainId: 46630,
   factoryMainnet: "0x8bceaa40b9acdfaedf85adf4ff01f5ad6517937f",
   routerMainnet: "0x89e5db8b5aa49aa85ac63f691524311aeb649eba",
-  testnetStatus: "Read-only RPC check on chain 46630: eth_getCode returned 0x at BOTH published mainnet v2 factory and router addresses. Do not reuse mainnet addresses on testnet; locate verified testnet deployments or use isolated v2-compatible mocks for valueless tests.",
+  testnetStatus: "Candidate V2 pair found on chain 46630 and checked read-only: factory 0xa0cec339C549BB10b9720744CdAfb15A21B085A9 (10,988 code bytes, 6 pairs), router 0xdd67C669F804e36F496Eb228a361A465a1DDDAac (17,944 bytes). Router factory() and WETH() resolve correctly. It is a third-party candidate, NOT an official Uniswap testnet deployment. Run node scripts/check-robinhood-testnet.mjs to repeat the check; no pool has been created.",
   volumeSnapshot: "DefiLlama, Dec 9, 2026: Uniswap ~$164.58M/24h vs Aero ~$42.31M/24h on Robinhood Chain (all Uniswap versions combined; rolling figures).",
   volumeSource: "https://defillama.com/dexs/chain/robinhood-chain",
   deploymentSource: "https://developers.uniswap.org/docs/protocols/v2/deployments",
@@ -23,8 +23,8 @@ export const LAUNCH_GATES = [
   },
   {
     code: "GATE-02", title: "Uniswap venue selected; v2 pairs unverified", priority: "Technical blocker",
-    current: "Uniswap leads the cited aggregate DEX ranking. V2 ERC-20 LPs are proposed for Genesis. On Robinhood testnet 46630, read-only eth_getCode returned 0x at the official MAINNET v2 factory and router addresses; testnet v2 deployment addresses remain unresolved.",
-    requirement: "FIRST find and verify actual Uniswap v2 testnet factory/router addresses or build isolated v2-compatible test mocks. Then verify WETH/pairs on chain 46630, and design a mature v2 TWAP plus independent feed. Do not send transactions to the mainnet addresses on testnet.",
+    current: "Uniswap leads the cited aggregate DEX ranking. A third-party V2 factory/router pair exists on testnet 46630 and passed code + factory()/WETH() read-only checks. It is NOT an official Uniswap deployment; pair liquidity and testnet contracts remain unverified for our use.",
+    requirement: "Verify the candidate deployment source/explorer records and pair pricing before use. Chain 46630 candidate: factory 0xa0cec339C549BB10b9720744CdAfb15A21B085A9, router 0xdd67C669F804e36F496Eb228a361A465a1DDDAac, WETH 0xFea12dfD7FA27BFf872AEA477f728099B1c71Bd4. Repeat with node scripts/check-robinhood-testnet.mjs. Do not reuse mainnet addresses on testnet."
   },
   {
     code: "GATE-03", title: "ETH-equivalent caps and failure refund", priority: "Technical blocker",
@@ -100,7 +100,7 @@ The website is an educational simulator. No wallets connect to working launch co
 Three tokens SEX, PUSSYSHARE and DICKBOND; 1 SEX ≈ 0.001 ETH is a TARGET, not a guarantee; 8-hour epochs, 10 ETH soft cap, 100 ETH hard cap, 5% of each pool maximum per wallet, five Genesis pools, and 100% of collected fees routed to Treasury. Treasury spending is intended for marketing and protocol sustainability, with public onchain reporting. Emergency controls are parked, not live.
 
 ## Chosen DEX venue
-Uniswap led aggregated Robinhood Chain spot DEX volume in the DefiLlama snapshot dated Dec 9, 2026: about $164.58M/24h vs Aero $42.31M/24h. All Uniswap versions are counted. Its v2 version is NOT the largest by volume; v2 is proposed for fungible ERC-20 LP compatibility with the GenesisPool prototype. Official Robinhood Chain v2 factory and router are in the Uniswap deployments page. Read-only eth_getCode on Robinhood testnet 46630 returned 0x at BOTH published mainnet v2 factory and router addresses: these addresses have no code there. We must locate verified testnet deployments or use isolated v2-compatible mocks for valueless tests. A new SEX pool has no inherited liquidity just because Uniswap overall is busy.
+Uniswap led aggregated Robinhood Chain spot DEX volume in the DefiLlama snapshot dated Dec 9, 2026: about $164.58M/24h vs Aero $42.31M/24h. All Uniswap versions are counted. Its v2 version is NOT the largest by volume; v2 is proposed for fungible ERC-20 LP compatibility with the GenesisPool prototype. Official Robinhood Chain v2 factory and router are in the Uniswap deployments page. Robinhood testnet check: the published MAINNET v2 factory/router addresses return 0x code on chain 46630 and must not be reused there. A third-party V2 candidate pair was found and passed code/factory()/WETH() read-only checks (factory 0xa0cec339C549BB10b9720744CdAfb15A21B085A9; router 0xdd67C669F804e36F496Eb228a361A465a1DDDAac; WETH 0xFea12dfD7FA27BFf872AEA477f728099B1c71Bd4). It is not an official Uniswap deployment; verify source and pairs before use. Run: node scripts/check-robinhood-testnet.mjs
 Sources: https://defillama.com/dexs/chain/robinhood-chain and https://developers.uniswap.org/docs/protocols/v2/deployments
 
 ## Numerical Genesis baseline — NOT funded or audited

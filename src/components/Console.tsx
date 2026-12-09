@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { CHAIN, CONTRACT_SNIPPETS, DOCUMENTS, FAQ, GENESIS_POOLS, GENESIS_THRESHOLDS, PENALTY_POLICY, PEG, REFERRAL_POLICY, ROOMS, TAX_POLICY, TOKENS, TREASURY_FEE_POLICY } from "@/lib/content";
 import { RECOMMENDED_PARAMS, explainMasonryPenalty, routeFeeToTreasury, fmt, optimize, scoreParams, type SimParams } from "@/lib/engine";
 import { DEX_DECISION, LAUNCH_GATES, PARKED_SWITCH_KEYS } from "@/lib/launch";
@@ -135,6 +136,10 @@ export default function Console({ initialState }: { initialState: AppState }) {
       </div>
       <div className="flex gap-4 overflow-x-auto px-5 pb-2 xl:hidden">{NAV.map(([id, label]) => <button key={id} onClick={() => go(id)} className={`nav-link shrink-0 ${active === id ? "active" : ""}`}>{label}</button>)}</div>
     </header>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d9ad63]/25 bg-[#2a1019] px-5 py-3 text-[11px] uppercase tracking-[.12em] text-[#dfbd9b] sm:px-8 lg:px-12">
+      <span>Research lab · Off-chain models only · No live deposits</span>
+      <Link href="/" className="text-[#ff8390] underline underline-offset-4 hover:text-white">← Back to public website</Link>
+    </div>
     {!state.databaseReady && <div role="status" className="border-b border-[#f85c65]/60 bg-[#5b1425] px-5 py-4 text-center text-sm text-[#fff0ed]"><b>Read-only mode.</b> No remote PostgreSQL is connected. Documentation and local calculators work; saving demo pledges and referrals is disabled. Set DATABASE_URL in Vercel. Never use localhost in Vercel.</div>}
 
     <section id="dashboard" className="scroll-mt-20 px-5 pb-5 pt-14 sm:px-8 lg:px-12"><div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_.85fr]">
