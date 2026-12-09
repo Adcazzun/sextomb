@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DOCUMENTS, GENESIS_POOLS, GENESIS_THRESHOLDS, LAUNCH_STEPS, PARAMS, TOKENS } from "../src/lib/content";
-import { FUTURE_YIELD_DOC, LAUNCH_GATES, LAUNCH_READINESS_DOC } from "../src/lib/launch";
+import { DEX_DECISION, FUTURE_YIELD_DOC, LAUNCH_GATES, LAUNCH_READINESS_DOC } from "../src/lib/launch";
 
 test("launch specification has five pools with 10 ETH min and 100 ETH max", () => {
   assert.equal(GENESIS_POOLS.length, 5);
@@ -17,6 +17,7 @@ test("launch gates are unique and do not claim the protocol is ready", () => {
   const lpGate = LAUNCH_GATES.find((g) => g.code === "GATE-02");
   assert.ok(lpGate?.current.includes("V2 ERC-20 LPs"));
   assert.ok(lpGate?.requirement.includes("v2 TWAP"));
+  assert.ok(DEX_DECISION.testnetStatus.includes("eth_getCode returned 0x"));
   assert.ok(LAUNCH_READINESS_DOC.body.includes("NOT READY TO DEPLOY"));
   const deploy = readFileSync("script/Deploy.s.sol", "utf8");
   assert.ok(deploy.includes("revert PrototypeNotReady()"));

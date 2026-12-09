@@ -294,11 +294,11 @@ export const FAQ = [
 ];
 
 export const ROOMS = [
-  { name: "The Red Room", role: "Genesis", description: "Five proposed pools, 10–100 ETH-equivalent limits. No real deposits.", image: "/images/red-room.jpg" },
-  { name: "The Pleasure Palace", role: "Share staking", description: "PUSSYSHARE staking and possible SEX expansion, pending funded and audited contracts.", image: "/images/after-hours.jpg" },
-  { name: "The Bondage Chamber", role: "Bond concept", description: "DICKBOND is not offered publicly: redemption cannot be guaranteed.", image: "/images/room-moon.jpg" },
-  { name: "The Afterparty", role: "Partner pool", description: "PONS/WETH is third-party risk, never the peg price source.", image: "/images/room-neon.jpg" },
-  { name: "The Safe Word Vault", role: "Treasury", description: "Marketing and sustainability spending, one-key custody risk and public reporting.", image: "/images/room-velvet.jpg" },
+  { name: "The Red Room", role: "Genesis", description: "Five proposed pools, 10–100 ETH-equivalent limits. No real deposits.", image: "/api/art/red-room.jpg" },
+  { name: "The Pleasure Palace", role: "Share staking", description: "PUSSYSHARE staking and possible SEX expansion, pending funded and audited contracts.", image: "/api/art/after-hours.jpg" },
+  { name: "The Bondage Chamber", role: "Bond concept", description: "DICKBOND is not offered publicly: redemption cannot be guaranteed.", image: "/api/art/room-moon.jpg" },
+  { name: "The Afterparty", role: "Partner pool", description: "PONS/WETH is third-party risk, never the peg price source.", image: "/api/art/room-neon.jpg" },
+  { name: "The Safe Word Vault", role: "Treasury", description: "Marketing and sustainability spending, one-key custody risk and public reporting.", image: "/api/art/room-velvet.jpg" },
 ];
 
 export const REFERRAL_POLICY = {

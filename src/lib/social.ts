@@ -1,9 +1,9 @@
 export const SOCIAL_ASSETS = [
-  { label: "X · Cinematic banner", format: "1600 × 900", path: "/social/sex-tomb-x.png", alt: "Sex Tomb cinematic red campaign card: independent concept, no deposits open, very high risk." },
-  { label: "Instagram · Square", format: "1080 × 1080", path: "/social/sex-tomb-square.png", alt: "Square Sex Tomb campaign card with an algorithmic peg target, not a guarantee." },
-  { label: "Stories · Portrait", format: "1080 × 1920", path: "/social/sex-tomb-story.png", alt: "Portrait Sex Tomb poster: Genesis in preparation and no live deposits." },
-  { label: "Proof before peg · Square", format: "1080 × 1080", path: "/social/sex-tomb-proof.png", alt: "Before the peg, the proof: testnet first, audit next, no deposits." },
-  { label: "Red Room teaser · X", format: "1600 × 900", path: "/social/sex-tomb-redroom.png", alt: "The Red Room is not open: no funds accepted, peg not guaranteed." },
+  { label: "X · Cinematic banner", format: "1600 × 900", path: "/api/art/sex-tomb-x.png", alt: "Sex Tomb cinematic red campaign card: independent concept, no deposits open, very high risk." },
+  { label: "Instagram · Square", format: "1080 × 1080", path: "/api/art/sex-tomb-square.png", alt: "Square Sex Tomb campaign card with an algorithmic peg target, not a guarantee." },
+  { label: "Stories · Portrait", format: "1080 × 1920", path: "/api/art/sex-tomb-story.png", alt: "Portrait Sex Tomb poster: Genesis in preparation and no live deposits." },
+  { label: "Proof before peg · Square", format: "1080 × 1080", path: "/api/art/sex-tomb-proof.png", alt: "Before the peg, the proof: testnet first, audit next, no deposits." },
+  { label: "Red Room teaser · X", format: "1600 × 900", path: "/api/art/sex-tomb-redroom.png", alt: "The Red Room is not open: no funds accepted, peg not guaranteed." },
 ] as const;
 
 export const SOCIAL_COPY = [

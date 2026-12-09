@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sex Tomb logo">
+  <defs>
+    <radialGradient id="bg"><stop stop-color="#39101c"/><stop offset="1" stop-color="#0b060a"/></radialGradient>
+    <linearGradient id="lip" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff7680"/><stop offset=".5" stop-color="#e33852"/><stop offset="1" stop-color="#9d1029"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="#d8aa63" stroke-width="2.5"/>
+  <path d="M12 35 C19 28 23 25 30 29 C33 25 39 26 52 34 C47 39 41 44 32 44 C23 44 17 40 12 35Z" fill="url(#lip)" stroke="#f79a96" stroke-width=".8"/>
+  <path d="M15 35 C24 38 40 38 49 34 C40 41 24 42 15 35Z" fill="#670b20"/>
+  <path d="M23 30 C27 27 30 31 32 31 C35 28 39 28 42 31" fill="none" stroke="#ffabb1" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M48 16 L48 26 M44 20 L48 16 L52 20" fill="none" stroke="#d8aa63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="14" cy="15" r="2" fill="#d8aa63" opacity=".7"/>
+</svg>
