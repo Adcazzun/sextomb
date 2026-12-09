@@ -93,13 +93,13 @@ contract MasonryTest is Test {
         assertEq(masonry.exitTaxBps(alice), 0);   // all 100 shares returned
     }
 
-    function test_PenaltyRoutesAllSharesToDaoWallet() public {
+    function test_PenaltyRoutesAllSharesToTreasuryWallet() public {
         vm.prank(alice);
         masonry.stake(100 ether);
         skip(48 hours);
         vm.prank(alice);
         masonry.withdraw(100 ether);
-        assertEq(share.balanceOf(router.daoTreasury()), 6 ether);
+        assertEq(share.balanceOf(router.treasury()), 6 ether);
         assertEq(share.balanceOf(address(router)), 0);
         // These are PUSSYSHARE units: no automatic ETH or SEX appears.
     }

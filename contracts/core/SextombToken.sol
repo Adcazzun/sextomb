@@ -3,10 +3,10 @@ pragma solidity 0.8.24;
 
 /**
  * @title SextombToken ($SEX)
- * @notice Token a peg algoritmico, erede di TOMB.
- * @dev FIX VULN-01: nessuna sell tax (Gatekeeper), nessun transfer hook,
- *      nessun meccanismo aggirabile lato token. La stabilizzazione vive nel Treasury.
- *      FIX VULN-02: il rapporto di peg è una costante immutabile, non settabile.
+ * @notice Experimental target token inspired by TOMB.
+ * @dev FIX VULN-01: no Gatekeeper sell tax and no transfer hook;
+ *      no bypassable token-level stabilization. Monetary logic belongs in Treasury.
+ *      FIX VULN-02: target ratio is an immutable constant.
  */
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 
@@ -43,7 +43,7 @@ contract SextombToken is ERC20 {
         _burn(from, amount);
     }
 
-    /// @notice prezzo target in wei per 1 SEX
+    /// @notice target price in wei for 1 SEX
     function targetPriceWei() external pure returns (uint256) {
         return PEG_RATIO;
     }

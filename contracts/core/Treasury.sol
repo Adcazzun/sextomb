@@ -3,18 +3,19 @@ pragma solidity 0.8.24;
 
 /**
  * @title Treasury
- * @notice Politica monetaria: espansione/contrazione su TWAP, cap di emissione,
- *         doppio oracolo, circuit breaker, bond con debt ceiling (surplus reale).
- * @dev FIX VULN-02 (oracle), VULN-03 (cap espansione), VULN-04 (debt bond),
- *      VULN-09 (circuit breaker opzionale ma implementato).
+ * @notice Monetary prototype: TWAP-based expansion/contraction, emission cap,
+ *         two feeds, parked circuit breaker concept and bond debt ceiling.
+ * @dev PROTOTYPE ONLY: mint authority, real circulating supply (escrow exclusion),
+ *      oracle maturity, redemption and receipt accounting are NOT ready for deployment.
+ *      Legacy pause code exists in source but is parked and not exposed in the UI.
  */
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {SextombToken} from "./SextombToken.sol";
 import {SexBond} from "./SexBond.sol";
 
 interface IOracleFeed {
-    /// @return price prezzo in wei per 1 SEX
-    /// @return updatedAt timestamp della osservazione
+    /// @return price price in wei per SEX
+    /// @return updatedAt observation timestamp
     function consult() external view returns (uint256 price, uint256 updatedAt);
 }
 
@@ -34,10 +35,10 @@ contract Treasury is ReentrancyGuard {
     IOracleFeed public immutable oracleSecondary;
 
     address public governance;
-    address public guardian; // multisig 3/5: può solo mettere in pausa
+    address public guardian; // legacy prototype only; no emergency UI or live guardian
     bool public paused;
     uint256 public lastEpoch;
-    uint256 public surplusWei;      // buffer per riscatti bond
+    uint256 public surplusWei;      // bond redemption buffer
     uint256 public redeemedThisEpoch;
 
     error NotGovernance();
@@ -89,8 +90,10 @@ contract Treasury is ReentrancyGuard {
         return ((p1 + p2) / 2, t1 < t2 ? t1 : t2);
     }
 
-    /// @notice Epoch di espansione: mint limitato al cap, 80/15/5 alla Masonry/buffer/stabilizzazione
+    /// @notice Expansion epoch prototype: proposed distribution 80/15/5
     function epochExpand(address masonry) external nonReentrant {
+        if (msg.sender != governance) revert NotGovernance();
+        require(masonry != address(0), "missing recipient");
         if (paused) revert Paused();
         if (block.timestamp < lastEpoch + EPOCH) revert BelowExpansion();
         (uint256 twap, ) = consultTwap();
@@ -100,15 +103,16 @@ contract Treasury is ReentrancyGuard {
         if (mintAmount == 0) revert ExpansionCap();
         lastEpoch = block.timestamp;
 
-        sex.mint(address(this), mintAmount);
+        // Exactly mintAmount is created (not twice). The accounting of the
+        // remaining Treasury portion and exclusion of locked Genesis escrow
+        // from circulating supply still require integration and external audit.
         uint256 toMasonry = (mintAmount * 8000) / 10_000;
-        uint256 toBuffer = (mintAmount * 1500) / 10_000;
         sex.mint(masonry, toMasonry);
-        sex.mint(address(this), mintAmount - toMasonry - toBuffer); // 5% stabilizzazione
+        sex.mint(address(this), mintAmount - toMasonry);
         emit Expansion(mintAmount, twap);
     }
 
-    /// @notice Contrazione: brucia $SEX ed emette bond scontati
+    /// @notice Contraction prototype: burn SEX and issue bonds
     function buyBonds(uint256 sexAmount) external nonReentrant {
         if (paused) revert Paused();
         (uint256 twap, ) = consultTwap();
@@ -119,9 +123,9 @@ contract Treasury is ReentrancyGuard {
         emit BondPurchased(sexAmount, issued);
     }
 
-    /// @notice Riscatto bond SOLO da surplus reale + debt ceiling (VULN-04)
+    /// @notice Bond redemption requires realized surplus and debt ceiling (VULN-04)
     function redeemBonds(uint256 bondAmount, uint256 totalSupplySex) external nonReentrant {
-        uint256 due = bondAmount + ((bondAmount * 15) / 100); // premio 15% decrescente
+        uint256 due = bondAmount + ((bondAmount * 15) / 100); // illustrative premium (not a validated decay formula)
         if (due > surplusWei) revert NoSurplus();
         if (redeemedThisEpoch + due > (totalSupplySex * DEBT_CEILING_BPS) / 10_000) revert DebtCeiling();
         surplusWei -= due;

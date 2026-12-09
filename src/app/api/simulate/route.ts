@@ -2,11 +2,15 @@ import { db } from "@/db";
 import { simulations } from "@/db/schema";
 import { ensureSeed } from "@/db/seed";
 import { EPOCH_HOURS, SHARE_LOCK_HOURS, scoreParams, type SimParams } from "@/lib/engine";
+import { SAFETY_SWITCHES } from "@/lib/content";
+import { PARKED_SWITCH_KEYS } from "@/lib/launch";
 
 export const dynamic = "force-dynamic";
 
 function normalize(input: unknown): SimParams {
   const o = (input ?? {}) as Partial<SimParams>;
+  const parked = new Set<string>(PARKED_SWITCH_KEYS);
+  const allowed = new Set(SAFETY_SWITCHES.filter((s) => !parked.has(s.key)).map((s) => s.key));
   const num = (v: unknown, d: number, lo: number, hi: number) => {
     const n = Number(v);
     return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d;
@@ -19,8 +23,9 @@ function normalize(input: unknown): SimParams {
     penaltyDecayHours: num(o.penaltyDecayHours, 48, 1, 96),
     exitTaxStartPct: num(o.exitTaxStartPct, 10, 0, 40),
     exitTaxDays: num(o.exitTaxDays, 7, 1, 30),
-    enabledSwitches: Array.isArray(o.enabledSwitches) ? o.enabledSwitches.filter((s) => typeof s === "string").slice(0, 20) : [],
-    nftSlugs: Array.isArray(o.nftSlugs) ? o.nftSlugs.filter((s) => typeof s === "string").slice(0, 3) : [],
+    enabledSwitches: Array.isArray(o.enabledSwitches)
+      ? [...new Set(o.enabledSwitches.filter((s): s is string => typeof s === "string" && allowed.has(s)))].slice(0, 8)
+      : [],
   };
 }
 
@@ -30,7 +35,7 @@ export async function POST(request: Request) {
     const body = (await request.json()) as { params?: unknown; label?: string };
     const params = normalize(body.params);
     const breakdown = scoreParams(params);
-    const label = typeof body.label === "string" && body.label.trim() ? body.label.trim().slice(0, 80) : "Simulazione parametri";
+    const label = typeof body.label === "string" && body.label.trim() ? body.label.trim().slice(0, 80) : "Parameter scenario";
     await db.insert(simulations).values({
       label,
       params,

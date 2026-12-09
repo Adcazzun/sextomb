@@ -48,15 +48,15 @@ contract GenesisPoolTest is Test {
         assertEq(pool.WALLET_CAP_BPS(), 500);
         assertEq(pool.walletCap(), 1.75 ether);
         vm.prank(shrimp);
-        pool.deposit(1.75 ether, 0);
+        pool.deposit(1.75 ether);
         vm.prank(shrimp);
         vm.expectRevert(abi.encodeWithSelector(GenesisPool.WalletCapReached.selector, 1.75 ether));
-        pool.deposit(0.01 ether, 0);
+        pool.deposit(0.01 ether);
     }
 
-    function test_LockAndExitTaxToDao() public {
+    function test_LockAndExitTaxToTreasury() public {
         vm.prank(shrimp);
-        pool.deposit(1 ether, 0);
+        pool.deposit(1 ether);
         vm.prank(shrimp);
         vm.expectRevert(GenesisPool.StillLocked.selector);
         pool.withdraw(1 ether);
@@ -64,13 +64,13 @@ contract GenesisPoolTest is Test {
         uint256 expectedTax = (1 ether * pool.exitTaxBps(shrimp)) / 10_000;
         vm.prank(shrimp);
         pool.withdraw(1 ether);
-        assertEq(lp.balanceOf(router.daoTreasury()), expectedTax);
+        assertEq(lp.balanceOf(router.treasury()), expectedTax);
         assertEq(lp.balanceOf(address(router)), 0);
     }
 
     function test_ExitTaxDecaysToZeroInSevenDays() public {
         vm.prank(shrimp);
-        pool.deposit(1 ether, 0);
+        pool.deposit(1 ether);
         assertEq(pool.exitTaxBps(shrimp), 1000);
         skip(3.5 days);
         assertEq(pool.exitTaxBps(shrimp), 500);
@@ -81,13 +81,9 @@ contract GenesisPoolTest is Test {
     function test_LaunchNeedsMinimum() public {
         assertFalse(pool.launchReady());
         vm.prank(shrimp);
-        pool.deposit(1.75 ether, 0);
+        pool.deposit(1.75 ether);
         assertFalse(pool.launchReady());
     }
 
-    function test_NftBoostDisabled() public {
-        vm.prank(shrimp);
-        vm.expectRevert(GenesisPool.BoostCap.selector);
-        pool.deposit(1 ether, 100);
-    }
+
 }

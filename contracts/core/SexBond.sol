@@ -3,9 +3,9 @@ pragma solidity 0.8.24;
 
 /**
  * @title SexBond ($SEXBOND) — SEXTOMB BOND
- * @notice Erede di TBOND: si acquista bruciando $SEX sotto il peg.
- * @dev FIX VULN-04: emissione solo in contrazione; il riscatto è disciplinato
- *      dal Treasury (surplus reale + debt ceiling), non da questo token.
+ * @notice TBOND-inspired concept: purchased by burning SEX below target.
+ * @dev FIX VULN-04: issue only during contraction; redemption is controlled
+ *      by the Treasury (real surplus + debt ceiling), not by this token.
  */
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 

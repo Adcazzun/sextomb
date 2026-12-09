@@ -1,16 +1,9 @@
-import type { NftCombo } from "@/lib/engine";
-
 export type ParamRow = { id: number; key: string; label: string; value: string; unit: string; category: string };
 export type PoolRow = {
   id: number; symbol: string; name: string; pair: string; kind: string;
   allocationPct: number; lockHours: number; boostBps: number;
   targetLiquidityEth: number; minEth: number; maxEth: number;
   risk: string; note: string; core: boolean;
-};
-export type NftRow = {
-  id: number; slug: string; name: string; rarity: string; boostBps: number;
-  sustain: number; synergy: string; supply: number; priceEth: number;
-  image: string; description: string;
 };
 export type PledgeRow = {
   id: number; wallet: string; poolSymbol: string; amount: number; boostBps: number; createdAt: string;
@@ -28,9 +21,9 @@ export type StepRow = { id: number; stepNo: number; phase: string; title: string
 export type SwitchRow = { id: number; key: string; label: string; detail: string; enabled: boolean };
 
 export type AppState = {
+  databaseReady: boolean;
   params: ParamRow[];
   pools: PoolRow[];
-  nfts: NftRow[];
   pledges: PledgeRow[];
   simulations: SimRow[];
   proposals: ProposalRow[];
@@ -38,7 +31,6 @@ export type AppState = {
   fixes: FixRow[];
   steps: StepRow[];
   switches: SwitchRow[];
-  bestCombos: NftCombo[];
   referralCodes: { wallet: string; code: string }[];
   referralLinks: { wallet: string; referrerWallet: string }[];
   rewardShares: { wallet: string; poolSymbol: string; amount: number; qualifiedReferrals: number; bonusPct: number; sharePct: number; reward: number }[];

@@ -1,10 +1,9 @@
 import { db } from "@/db";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   documents,
   genesisPools,
   launchSteps,
-  nftCards,
   proposals,
   safetySwitches,
   securityFixes,
@@ -19,12 +18,10 @@ import {
   DOCUMENTS,
   GENESIS_POOLS,
   LAUNCH_STEPS,
-  NFT_CARDS,
   PARAMS,
   SAFETY_SWITCHES,
   SECURITY_FIXES,
 } from "@/lib/content";
-import { bestNftCombos } from "@/lib/engine";
 import type { AppState } from "@/lib/types";
 
 const DDL = `
@@ -40,13 +37,6 @@ CREATE TABLE IF NOT EXISTS genesis_pools (
   min_eth numeric NOT NULL DEFAULT 0, max_eth numeric NOT NULL DEFAULT 0,
   risk text NOT NULL, note text NOT NULL,
   core boolean NOT NULL DEFAULT false
-);
-CREATE TABLE IF NOT EXISTS nft_cards (
-  id serial PRIMARY KEY, slug text NOT NULL UNIQUE, name text NOT NULL,
-  rarity text NOT NULL, boost_bps integer NOT NULL, sustain integer NOT NULL,
-  synergy text NOT NULL, supply integer NOT NULL,
-  price_eth numeric NOT NULL DEFAULT 0,
-  image text NOT NULL, description text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS pledges (
   id serial PRIMARY KEY, wallet text NOT NULL, pool_symbol text NOT NULL,
@@ -88,23 +78,28 @@ CREATE TABLE IF NOT EXISTS safety_switches (
 );
 ALTER TABLE genesis_pools ADD COLUMN IF NOT EXISTS min_eth numeric NOT NULL DEFAULT 0;
 ALTER TABLE genesis_pools ADD COLUMN IF NOT EXISTS max_eth numeric NOT NULL DEFAULT 0;
-ALTER TABLE nft_cards ADD COLUMN IF NOT EXISTS price_eth numeric NOT NULL DEFAULT 0;
 `;
 
 let bootstrap: Promise<void> | null = null;
 
 export function ensureSeed(): Promise<void> {
+  if (!process.env.DATABASE_URL) {
+    return Promise.reject(new Error("DATABASE_URL is not configured. Connect a remote PostgreSQL database in Vercel."));
+  }
   if (!bootstrap) {
     bootstrap = (async () => {
       for (const stmt of DDL.split(";").map((s) => s.trim()).filter(Boolean)) {
         await db.execute(sql.raw(stmt));
       }
-      // Il contenuto è seed deterministico: viene riallineato ad ogni bootstrap
-      // (le tabelle utenti — pledges, simulations, proposals — restano intatte).
-      await db.execute(
-        sql`TRUNCATE protocol_params, genesis_pools, nft_cards, documents, security_fixes, launch_steps, safety_switches RESTART IDENTITY`,
-      );
-      await db.insert(protocolParams).values(PARAMS).onConflictDoNothing();
+      // Batch upserts preserve user data and avoid destructive resets on each
+      // Vercel cold start. Production migrations should be run explicitly.
+      await db.insert(protocolParams).values(PARAMS).onConflictDoUpdate({
+        target: protocolParams.key,
+        set: {
+          label: sql`excluded.label`, value: sql`excluded.value`,
+          unit: sql`excluded.unit`, category: sql`excluded.category`,
+        },
+      });
       await db
         .insert(genesisPools)
         .values(
@@ -116,15 +111,39 @@ export function ensureSeed(): Promise<void> {
             maxEth: String(p.maxEth),
           })),
         )
-        .onConflictDoNothing();
-      await db
-        .insert(nftCards)
-        .values(NFT_CARDS.map((n) => ({ ...n, priceEth: String(n.priceEth) })))
-        .onConflictDoNothing();
-      await db.insert(documents).values(DOCUMENTS).onConflictDoNothing();
-      await db.insert(securityFixes).values(SECURITY_FIXES).onConflictDoNothing();
-      await db.insert(launchSteps).values(LAUNCH_STEPS).onConflictDoNothing();
-      await db.insert(safetySwitches).values(SAFETY_SWITCHES).onConflictDoNothing();
+        .onConflictDoUpdate({
+          target: genesisPools.symbol,
+          set: {
+            name: sql`excluded.name`, pair: sql`excluded.pair`, kind: sql`excluded.kind`,
+            allocationPct: sql`excluded.allocation_pct`, lockHours: sql`excluded.lock_hours`,
+            boostBps: sql`excluded.boost_bps`, targetLiquidityEth: sql`excluded.target_liquidity_eth`,
+            minEth: sql`excluded.min_eth`, maxEth: sql`excluded.max_eth`,
+            risk: sql`excluded.risk`, note: sql`excluded.note`, core: sql`excluded.core`,
+          },
+        });
+      await db.insert(documents).values(DOCUMENTS).onConflictDoUpdate({
+        target: documents.slug,
+        set: { title: sql`excluded.title`, category: sql`excluded.category`, summary: sql`excluded.summary`, body: sql`excluded.body` },
+      });
+      await db.insert(securityFixes).values(SECURITY_FIXES).onConflictDoUpdate({
+        target: securityFixes.code,
+        set: {
+          title: sql`excluded.title`, severity: sql`excluded.severity`, originalRisk: sql`excluded.original_risk`,
+          mitigation: sql`excluded.mitigation`, status: sql`excluded.status`,
+        },
+      });
+      await db.insert(launchSteps).values(LAUNCH_STEPS).onConflictDoUpdate({
+        target: launchSteps.stepNo,
+        set: { phase: sql`excluded.phase`, title: sql`excluded.title`, detail: sql`excluded.detail`, duration: sql`excluded.duration` },
+      });
+      await db.insert(safetySwitches).values(SAFETY_SWITCHES).onConflictDoUpdate({
+        target: safetySwitches.key,
+        set: { label: sql`excluded.label`, detail: sql`excluded.detail` },
+      });
+      // Remove only obsolete seed records from previous versions. Never reset user data.
+      await db.delete(documents).where(eq(documents.slug, "nft"));
+      await db.delete(protocolParams).where(sql`${protocolParams.key} LIKE 'nft_%'`);
+      await db.delete(launchSteps).where(eq(launchSteps.stepNo, 10));
     })().catch((e) => {
       bootstrap = null;
       throw e;
@@ -133,12 +152,27 @@ export function ensureSeed(): Promise<void> {
   return bootstrap;
 }
 
+export function getOfflineState(): AppState {
+  const withId = <T extends object>(items: T[]) => items.map((item, index) => ({ ...item, id: index + 1 }));
+  return {
+    databaseReady: false,
+    params: withId(PARAMS),
+    pools: withId(GENESIS_POOLS),
+    pledges: [], simulations: [], proposals: [],
+    documents: withId(DOCUMENTS),
+    fixes: withId(SECURITY_FIXES),
+    steps: withId(LAUNCH_STEPS),
+    switches: withId(SAFETY_SWITCHES),
+    referralCodes: [], referralLinks: [], rewardShares: [], totalRaised: 0,
+  };
+}
+
 export async function getState(): Promise<AppState> {
+  if (!process.env.DATABASE_URL) return getOfflineState();
   await ensureSeed();
-  const [params, pools, nfts, pledgeRows, allPledges, sims, props, docs, fixes, steps, switches, codes, links] = await Promise.all([
+  const [params, pools, pledgeRows, allPledges, sims, props, docs, fixes, steps, switches, codes, links] = await Promise.all([
     db.select().from(protocolParams).orderBy(protocolParams.id),
     db.select().from(genesisPools).orderBy(genesisPools.id),
-    db.select().from(nftCards).orderBy(nftCards.id),
     db.select().from(pledges).orderBy(sql`${pledges.id} desc`).limit(40),
     db.select().from(pledges),
     db.select().from(simulations).orderBy(sql`${simulations.id} desc`).limit(12),
@@ -168,6 +202,7 @@ export async function getState(): Promise<AppState> {
     referralShares([...byPosition.values()].filter((p) => p.poolSymbol === pool.symbol), Number(pool.allocationPct)),
   );
   return {
+    databaseReady: true,
     params,
     pools: pools.map((p) => ({
       ...p,
@@ -176,7 +211,6 @@ export async function getState(): Promise<AppState> {
       minEth: Number(p.minEth),
       maxEth: Number(p.maxEth),
     })),
-    nfts: nfts.map((n) => ({ ...n, priceEth: Number(n.priceEth) })),
     pledges: pledgeRows.map((p) => ({ ...p, amount: Number(p.amount), createdAt: p.createdAt.toISOString() })),
     simulations: sims.map((s) => ({ id: s.id, label: s.label, score: Number(s.score), verdict: s.verdict, createdAt: s.createdAt.toISOString() })),
     proposals: props.map((p) => ({ ...p, switches: p.switches as string[], createdAt: p.createdAt.toISOString() })),
@@ -184,7 +218,6 @@ export async function getState(): Promise<AppState> {
     fixes,
     steps,
     switches,
-    bestCombos: bestNftCombos(4),
     referralCodes: codes.map(({ wallet, code }) => ({ wallet, code })),
     referralLinks: links.map(({ wallet, referrerWallet }) => ({ wallet, referrerWallet })),
     rewardShares,

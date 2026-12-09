@@ -3,10 +3,10 @@ pragma solidity 0.8.24;
 
 /**
  * @title GenesisPool
- * @notice Raccolta liquidità in genesis: 5 pool pesate, cap 5% per wallet (VULN-08),
- *         lock 24h, soglia minima/massima, exit tax 10% -> 0 in 7 giorni.
+ * @notice Genesis liquidity prototype: five weighted pools, 5% per-wallet cap.
+ *         24h lock, min/max raw LP units, exit fee 10% -> 0 over 7 days.
  * @dev FIX VULN-07: ReentrancyGuard + Checks-Effects-Interactions + SafeERC20.
- *      FIX VULN-08: wallet cap attivo e finestra di commit.
+ *      FIX VULN-08: wallet cap and a proposed start-block window.
  */
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
@@ -20,14 +20,13 @@ contract GenesisPool is ReentrancyGuard {
     uint256 public constant WALLET_CAP_BPS = 500;       // 5% della pool
     uint256 public constant EXIT_TAX_START_BPS = 1000;  // 10% -> 0
     uint256 public constant EXIT_TAX_DECAY = 7 days;
-    uint256 public constant MAX_BOOST_BPS = 0;          // NFT postponed: no live boost
 
     address public immutable operator;
     IERC20 public immutable lpToken;
     PenaltyRouter public immutable penaltyRouter;
-    uint256 public immutable minEth;     // soglia minima per lanciare
-    uint256 public immutable maxEth;     // tetto della pool
-    uint256 public immutable walletCap;  // 5% di maxEth, raw LP units in this prototype
+    uint256 public immutable minEth;     // minimum in raw LP units (NOT ETH equivalent)
+    uint256 public immutable maxEth;     // pool maximum in raw LP units
+    uint256 public immutable walletCap;  // 5% of pool max in raw LP units; NOT ETH valuation
 
     uint256 public totalRaised;
     uint256 public startBlock;
@@ -38,9 +37,7 @@ contract GenesisPool is ReentrancyGuard {
     error PoolMaxReached();
     error WalletCapReached(uint256 cap);
     error StillLocked();
-    error BoostCap();
-
-    event Deposited(address indexed user, uint256 amount, uint256 boostBps);
+    event Deposited(address indexed user, uint256 amount);
     event Withdrawn(address indexed user, uint256 net, uint256 tax);
 
     constructor(IERC20 _lp, PenaltyRouter _router, uint256 _minEth, uint256 _maxEth) {
@@ -59,9 +56,8 @@ contract GenesisPool is ReentrancyGuard {
         startBlock = _startBlock;
     }
 
-    function deposit(uint256 amount, uint256 boostBps) external nonReentrant {
+    function deposit(uint256 amount) external nonReentrant {
         if (startBlock == 0 || block.number < startBlock) revert BeforeStart();
-        if (boostBps > MAX_BOOST_BPS) revert BoostCap();
         if (totalRaised + amount > maxEth) revert PoolMaxReached();
         if (userAmount[msg.sender] + amount > walletCap) revert WalletCapReached(walletCap);
 
@@ -70,10 +66,10 @@ contract GenesisPool is ReentrancyGuard {
         userStakedAt[msg.sender] = block.timestamp;
         totalRaised += amount;
         lpToken.safeTransferFrom(msg.sender, address(this), amount);
-        emit Deposited(msg.sender, amount, boostBps);
+        emit Deposited(msg.sender, amount);
     }
 
-    /// @notice Exit tax decrescente: 10% -> 0 lineare in 7 giorni
+    /// @notice Exit fee declines linearly from 10% to 0 over 7 days
     function exitTaxBps(address user) public view returns (uint256) {
         uint256 held = block.timestamp - userStakedAt[user];
         if (held >= EXIT_TAX_DECAY) return 0;
@@ -90,7 +86,7 @@ contract GenesisPool is ReentrancyGuard {
         userStakedAt[msg.sender] = block.timestamp;
 
         if (tax > 0) {
-            // DAO escrow: 30% DAO, 70% reserved for future conditional $SEX buyback.
+            // All collected LP units go to the single Treasury wallet; no swap.
             lpToken.safeTransfer(address(penaltyRouter), tax);
             penaltyRouter.recordExitTax(address(lpToken), tax);
         }
@@ -98,7 +94,7 @@ contract GenesisPool is ReentrancyGuard {
         emit Withdrawn(msg.sender, net, tax);
     }
 
-    /// @notice La genesis è lanciabile solo sopra la soglia minima
+    /// @notice Local pool minimum only; global campaign/refund logic NOT implemented
     function launchReady() external view returns (bool) {
         return totalRaised >= minEth;
     }

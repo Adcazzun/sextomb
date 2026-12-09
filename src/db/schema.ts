@@ -35,20 +35,6 @@ export const genesisPools = pgTable("genesis_pools", {
   core: boolean("core").notNull().default(false),
 });
 
-export const nftCards = pgTable("nft_cards", {
-  id: serial("id").primaryKey(),
-  slug: text("slug").notNull().unique(),
-  name: text("name").notNull(),
-  rarity: text("rarity").notNull(),
-  boostBps: integer("boost_bps").notNull(),
-  sustain: integer("sustain").notNull(),
-  synergy: text("synergy").notNull(),
-  supply: integer("supply").notNull(),
-  priceEth: numeric("price_eth").notNull().default("0"),
-  image: text("image").notNull(),
-  description: text("description").notNull(),
-});
-
 export const pledges = pgTable("pledges", {
   id: serial("id").primaryKey(),
   wallet: text("wallet").notNull(),

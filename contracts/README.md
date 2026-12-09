@@ -1,39 +1,36 @@
-# Sex Tomb — specification and experimental contract prototypes
+# Sex Tomb · numerical testnet specification and Solidity prototypes
 
-**NOT DEPLOYABLE. NOT AUDITED. DO NOT SEND FUNDS.**
+**NOT DEPLOYABLE. NOT AUDITED. DO NOT SEND FUNDS.** `script/Deploy.s.sol` intentionally reverts with `PrototypeNotReady`.
 
-The Next.js app is an off-chain PostgreSQL simulator; wallet addresses and ETH-equivalent LP values are unverified text. No real deposits, NFT sales or buybacks exist. `script/Deploy.s.sol` deliberately reverts.
+The Next.js app is an off-chain PostgreSQL simulator. Wallet addresses and ETH-equivalent LP amounts are unverified inputs. The contract sources do NOT form a functional launch stack.
 
-## Current specification
+## Three-token baseline
 
-- Peg target: **1 SEX = 0.001 ETH**, algorithmic and **not collateralized**.
-- Fixed 8-hour epochs: withdraw $PUSSYSHARE after 6 epochs = **48h**; claim $SEX rewards after 3 epochs = **24h**. Prototype resets both timers on stake/reward claim.
-- Proposed Masonry fee: **6% at hour 48**, **3% at hour 72**, **0% at hour 96** (linear decline over 48h after unlock). The entire fee is charged on withdrawn **$PUSSYSHARE**, never on $SEX rewards.
-- Genesis exit tax: **10% → 0 over 7 days**; separate from Masonry fee, same DAO destination.
-- **100% of every collected fee to the immutable DAO Treasury wallet**, in the asset collected (share or LP). `PenaltyRouter` is a token-aware routing prototype, not a swapper. A multisig can later manually acquire $PUSSYSHARE, swap into $SEX if useful for the peg, or pursue another publicly disclosed use. **No automated buyback, no dedicated 70% reserve, no guaranteed peg support.** DAO discretion introduces custody/governance risk; require publicly identified multisig, transaction reporting and legal/security review.
-- Genesis soft cap 10 ETH equivalent / hard cap 100 ETH equivalent. Five pools with min 4/2/1.5/1.5/1 and max 35/25/18/15/7 ETH equivalents. Wallet cap **5% of each pool maximum** (20 distinct wallets needed to fill a pool). Raw LP units in Solidity are **NOT** ETH equivalents: an audited pricing oracle is a blocker before any real launch.
-- Referral +1% relative weight per distinct qualified invitee (max +10%), fixed reward budget. No new token or new emissions.
-- NFT artwork preview only. NFT sale, royalty and boost postponed.
+- **SEX:** targets 0.001 ETH, not collateralized. Proposed one-time initial escrow mint CEILING: **31,500 SEX**, divided into up to 17,500 for SEX/WETH pair seeding, up to 9,000 for SEX/USDC seeding and up to 5,000 for Genesis rewards. Escrow release rules, founder funding for the ETH/USDC legs, unused-token burns and actual circulating-supply accounting must be audited. A token sold to a third party cannot be clawed back on Genesis failure.
+- **PUSSYSHARE:** 70,000 hard cap; 1,000 proposed initial market seed + 69,000 proposed linear farming emissions over 1,095 days after successful Genesis. ~63.014 shares/day, ~21.005 per eight-hour epoch; 60% SEX/WETH LP farm and 40% PUSSYSHARE/WETH LP farm proposed. No share price peg and no team mint proposed.
+- **DICKBOND:** purely conceptual/high risk. Public bond sale must stay closed until reserve/redemption accounting and audit are complete.
 
-## Build and tests
+## Genesis schedule and maximums
 
-```bash
-node tests/compile-contracts.mjs
-npx tsx --test tests/referrals.test.ts tests/locks.test.ts
-```
+- Five pool minimum ETH-equivalents: 4 / 2 / 1.5 / 1.5 / 1 (sum 10). Maximums: 35 / 25 / 18 / 15 / 7 (sum 100). Max 5% of each pool maximum per wallet. These figures are **not enforced in ETH-equivalent terms onchain**: GenesisPool.sol currently counts raw LP units.
+- Draft SEX reward budget after successful close: **min(5,000, 100 × verified ETH-equivalent funds raised)**. At 10 ETH = 1,000 SEX; at 100 ETH = 5,000 SEX. Duration 14 days = 42 eight-hour epochs; 60% available at successful close, 40% vested linearly for 30 days. Reward allocation weights 32/24/16/18/10 across the proposed five pools. This is a funding/model specification, NOT an implemented reward contract.
+- Before any real deposits, prove where the initial paired ETH, USDC, PUSSYSHARE and PONS come from; founder-owned LP must not be counted as independent third-party soft-cap participation.
+- Uniswap is selected by **aggregate** Robinhood Chain DEX volume in the dated DefiLlama snapshot. Uniswap v2 fungible ERC-20 LPs are proposed for GenesisPool compatibility, even though v2 is NOT Uniswap's highest-volume version. Verify mainnet/testnet factory, router, WETH and each pair. A brand's overall volume is not the volume of a new SEX market.
 
-Foundry contracts and experimental tests are in `contracts/core` and `contracts/test`. Foundry is not installed in this web preview; `forge test` has **not** been run here. To run it separately after installing Foundry, forge-std and OpenZeppelin remappings: `forge test -vvv`. Successful `solc` compilation or JS tests are **not** a security audit.
+## Conditional expansion ceiling (never promised yield)
 
-## Blockers before any testnet with funds
+At the 10 ETH minimum, illustrative seed 2,000 SEX in SEX/WETH + 750 SEX in SEX/USDC + 600 liquid Genesis reward SEX = 3,350 SEX circulating (assuming target price and 50/50 v2 valuation). A MAXIMUM 1.50% expansion would be 50.25 SEX per eight-hour epoch **only if above-peg TWAP and all safeguards pass**. At the 100 ETH hard cap: 17,500 + 9,000 + 3,000 = 29,500 SEX circulating, conditional maximum expansion 442.5 SEX per epoch. Locked escrow and vested rewards MUST NOT be counted as circulating supply. These ceilings can dilute holders; they are not forecasts or a revenue source.
 
-1. Treasury/token circular mint permissions, genesis supply, epoch and reward accounting must be designed and independently audited.
-2. GenesisPool prototype caps raw LP units, NOT ETH-equivalent value; implement robust oracle valuation across LPs and USDC before enforcing real 10/100 ETH limits.
-3. PenaltyRouter must be configured only by reviewed DAO multisig. Test all ERC20 variants (fee-on-transfer, callbacks, reentrancy), source authorization and emergency flows. DAO wallet is immutable here; changing it later requires a reviewed migration rather than a hidden admin edit.
-4. Masonry prototype checkpoints reward debt. Audit reward-reserve accounting, time boundaries, claims resetting lock timers and all withdrawal edge cases.
-5. Integrate ReferralWeights with real pool deposits and signatures, anti-Sybil and fixed-budget snapshots.
-6. Build/test Uniswap V3 TWAP + independent feed, liveness and circuit breakers. Any **manual** treasury swap still needs price checks, slippage policy and public execution reporting; it is not guaranteed to restore peg.
-7. Multisig 3/5, formal governance, incident response, independent audit, full fuzz/invariant tests, legal review, verification on Blockscout and testnet validation are mandatory before mainnet.
+## Failure refund is a mandatory blocker
 
-## Historical distinction
+At deadline, if total verified funding is below 10 ETH equivalent OR any one pool minimum is missed, reward mint must be ZERO and users must be able to claim **100% of the original deposited token/LP units, fee-free, without operator approval**. A contract cannot push to unlimited users in one transaction. The LP units returned can be worth LESS ETH than when deposited. Refund and global coordinator are **not implemented**. NO REAL FUNDS until they are.
 
-Tomb's [FAQ](https://docs.tomb.com/faq-1) describes 6 epochs of 6h = 36h to withdraw TSHARE and 3 epochs = 18h to claim TOMB. The historical [Masonry](https://github.com/mentasuave01/tomb-finance-core/blob/master/Masonry/Masonry.sol) and [GenesisRewardPool](https://github.com/mentasuave01/tomb-finance-core/blob/master/TombGenesisRewardPool/TombGenesisRewardPool.sol) sources examined returned deposited principal without the proposed Sex Tomb withdrawal fees. The Gatekeeper sell tax was a separate trading mechanism. Sex Tomb's 6% declining fee and genesis exit tax are **new proposed rules**.
+## LP swap fees are not automatic Treasury revenue
+
+Uniswap v2 traders pay 0.30% per swap. If the protocol fee switch applies, LPs receive 0.25% and the **Uniswap** protocol receives 0.05%; if off, LPs receive 0.30%. Verify the actual factory setting on the chosen deployment. Fees accrue inside pair reserves and economically belong to LP owners pro rata. User-owned LP deposited in Genesis is **not Treasury-owned liquidity**. Treasury earns a share only if it owns LP positions or LP units legitimately transferred as disclosed fees. No swap volume in a new SEX pair is guaranteed. Sources: https://developers.uniswap.org/docs/get-started/concepts/fees and https://developers.uniswap.org/docs/protocols/protocol-fee/concepts/fees
+
+## Custody and security
+
+Treasury is proposed as a single-key wallet used for marketing and protocol sustainability. Key compromise/loss/misuse can remove all Treasury assets and is a material risk that must be disclosed to users. The 8-hour epoch design has a 48-hour share withdrawal lock, 24-hour reward claim lock and a proposed share fee declining 6%→0 between hours 48–96; Genesis exit fee declines 10%→0 over seven days. Collected fees are routed in kind to Treasury. Pauses, circuit breakers and extraordinary exit buttons remain **parked and non-operational**.
+
+Build checks: `node tests/compile-contracts.mjs` and `npx tsx --test tests/*.test.ts`. Foundry tests in `contracts/test/` have **not** been run in this preview. Successful compilation is not an audit. Resolve mint authority, escrow/refund, asset valuation, mature TWAP, reward accounting, wallet authentication and legal review before testnet with real funds or mainnet.

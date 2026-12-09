@@ -32,7 +32,7 @@ test("fee declines linearly: 6% at 48h, 3% at 72h, zero at 96h", () => {
   assert.deepEqual(explainMasonryPenalty(100, 120), { locked: false, pct: 0, fee: 0, received: 100 });
 });
 
-test("100% of the collected fee goes to DAO in kind", () => {
+test("100% of the collected fee goes to Treasury in kind", () => {
   const fee = explainMasonryPenalty(100, 48).fee;
   assert.deepEqual(routeFeeToTreasury(fee), { treasuryAmount: 6, automaticSwap: false });
   assert.deepEqual(routeFeeToTreasury(0), { treasuryAmount: 0, automaticSwap: false });

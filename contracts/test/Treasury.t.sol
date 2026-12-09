@@ -77,7 +77,7 @@ contract TreasuryTest is Test {
         treasury.epochExpand(masonry);
         uint256 minted = sex.totalSupply() - supplyBefore;
         assertLe(minted, (supplyBefore * 150) / 10_000, "cap 1,50% per epoch");
-        assertGt(minted, 0, "mint avviene sopra soglia");
+        assertGt(minted, 0, "mint occurs only above the threshold");
     }
 
     function test_PausedGuardianBlocksExpansion() public {

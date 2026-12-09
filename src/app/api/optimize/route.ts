@@ -11,7 +11,7 @@ export async function POST() {
     const results = optimize();
     if (results[0]) {
       await db.insert(simulations).values({
-        label: "Ottimizzazione automatica",
+        label: "Illustrative parameter scan",
         params: results[0].params,
         score: String(results[0].breakdown.total),
         verdict: results[0].breakdown.verdict,

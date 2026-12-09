@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   try {
     await ensureSeed();
     const { wallet: raw } = (await request.json()) as { wallet?: string };
-    if (!raw || !/^0x[a-fA-F0-9]{40}$/.test(raw)) return Response.json({ error: "Indirizzo EVM completo richiesto (40 caratteri esadecimali)." }, { status: 400 });
+    if (!raw || !/^0x[a-fA-F0-9]{40}$/.test(raw)) return Response.json({ error: "A full EVM address is required (40 hexadecimal characters)." }, { status: 400 });
     const wallet = raw.toLowerCase();
     let entry = (await db.select().from(referralCodes).where(eq(referralCodes.wallet, wallet)).limit(1))[0];
     if (!entry) {

@@ -14,10 +14,10 @@ export async function POST(request: Request) {
     const amount = Number(body.amount);
     const poolSymbol = (body.poolSymbol ?? "").trim().toUpperCase();
     const referralCode = (body.referralCode ?? "").trim().toUpperCase();
-    if (!/^0x[a-f0-9]{40}$/.test(wallet)) return Response.json({ error: "Inserisci un indirizzo EVM completo." }, { status: 400 });
-    if (!Number.isFinite(amount) || amount <= 0 || amount > 100) return Response.json({ error: "Importo positivo in ETH equivalente richiesto (max 100)." }, { status: 400 });
+    if (!/^0x[a-f0-9]{40}$/.test(wallet)) return Response.json({ error: "Enter a complete EVM address." }, { status: 400 });
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 100) return Response.json({ error: "Enter a positive declared ETH-equivalent amount (max 100)." }, { status: 400 });
     const pool = (await db.select().from(genesisPools).where(eq(genesisPools.symbol, poolSymbol)).limit(1))[0];
-    if (!pool) return Response.json({ error: "Pool genesis non trovata." }, { status: 400 });
+    if (!pool) return Response.json({ error: "Genesis pool not found." }, { status: 400 });
 
     const result = await db.transaction(async (tx) => {
       // Serialize all demo pledges: limits cannot be bypassed by concurrent requests.
@@ -30,14 +30,14 @@ export async function POST(request: Request) {
       ]);
       const poolMax = Number(pool.maxEth);
       const walletCap = (poolMax * GENESIS_THRESHOLDS.walletCapBps) / 10000;
-      if (Number(poolSum[0].total) + amount > poolMax + 1e-9) throw new Error(`Tetto pool ${poolMax} ETH raggiunto.`);
-      if (Number(walletSum[0].total) + amount > walletCap + 1e-9) throw new Error(`Cap ${GENESIS_THRESHOLDS.walletCapBps / 100}% per wallet: massimo ${walletCap.toFixed(2)} ETH su ${poolSymbol}.`);
-      if (Number(globalSum[0].total) + amount > GENESIS_THRESHOLDS.maxTotalEth + 1e-9) throw new Error(`Hard cap globale ${GENESIS_THRESHOLDS.maxTotalEth} ETH raggiunto.`);
+      if (Number(poolSum[0].total) + amount > poolMax + 1e-9) throw new Error(`Pool limit of ${poolMax} ETH equivalent reached.`);
+      if (Number(walletSum[0].total) + amount > walletCap + 1e-9) throw new Error(`${GENESIS_THRESHOLDS.walletCapBps / 100}% per-wallet cap: maximum ${walletCap.toFixed(2)} ETH equivalent in ${poolSymbol}.`);
+      if (Number(globalSum[0].total) + amount > GENESIS_THRESHOLDS.maxTotalEth + 1e-9) throw new Error(`Global ${GENESIS_THRESHOLDS.maxTotalEth} ETH-equivalent hard cap reached.`);
       if (referralCode) {
-        if (firstPledge.length) throw new Error("Il referral va inserito prima del primo pledge.");
+        if (firstPledge.length) throw new Error("Enter a referral before the first demo pledge.");
         const [code] = await tx.select().from(referralCodes).where(eq(referralCodes.code, referralCode)).limit(1);
-        if (!code) throw new Error("Codice referral non trovato.");
-        if (code.wallet === wallet) throw new Error("Non puoi usare il tuo codice referral.");
+        if (!code) throw new Error("Referral code not found.");
+        if (code.wallet === wallet) throw new Error("You cannot use your own referral code.");
         await tx.insert(referralLinks).values({ wallet, referrerWallet: code.wallet });
       }
       await tx.insert(pledges).values({ wallet, poolSymbol, amount: String(amount), boostBps: pool.boostBps });

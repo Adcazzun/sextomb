@@ -11,12 +11,12 @@ import {Script} from "forge-std/Script.sol";
  * 1. Resolve immutable Treasury/token circular authorization; seed SEX genesis supply.
  * 2. Integrate ReferralWeights qualification into actual pool stake snapshots and
  *    distribute from a fixed pre-funded pool budget (no referral mint).
- * 3. Price LP and USDC deposits in ETH using robust oracles; cap 10/100 ETH globally.
- * 4. Integrate token-aware PenaltyRouter; do not mix LP and ETH balances.
- * 5. Implement reliable TWAP feeds, custody, payout accounting and multisig timelock.
- * 6. Fix legacy reward snapshot timing, verify epoch boundaries and de-peg handling.
- * 7. Remove/disable optional GenesisNFT; NFT sale is postponed until phase 2.
- * 8. Run Foundry invariant tests and independent audits, then testnet chain 46630.
+ * 3. Verify Uniswap v2 LP ERC20 pair contracts and testnet addresses.
+ * 4. Price LP/USDC deposits in ETH; enforce global caps 10/100 ETH and 5%/wallet.
+ * 5. Add fee-free permissionless refunds if the Genesis minimum is not met.
+ * 6. Review token-aware fee routing, Treasury single-key custody, reward accounting,
+ *    TWAP feeds, epoch boundaries and de-peg behavior. Emergency controls are parked.
+ * 7. Run Foundry invariant tests and independent audits, then testnet chain 46630.
  */
 contract Deploy is Script {
     error PrototypeNotReady();

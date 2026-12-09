@@ -118,7 +118,7 @@ contract Masonry is ReentrancyGuard {
         emit RewardClaimed(msg.sender, due);
     }
 
-    /** Optional penalty in the prototype: not an original Tomb mechanism. */
+    /** Proposed share withdrawal fee in the prototype, not an original Tomb mechanism. */
     function exitTaxBps(address user) public view returns (uint256) {
         Position storage p = positions[user];
         if (p.amount == 0) return 0;

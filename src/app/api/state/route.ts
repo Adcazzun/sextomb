@@ -1,11 +1,12 @@
-import { getState } from "@/db/seed";
+import { getOfflineState, getState } from "@/db/seed";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
     return Response.json(await getState());
-  } catch (e) {
-    return Response.json({ error: (e as Error).message }, { status: 500 });
+  } catch (error) {
+    console.error("Sex Tomb state database unavailable:", error);
+    return Response.json(getOfflineState());
   }
 }
