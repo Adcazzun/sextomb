@@ -10,12 +10,20 @@ export const SCENES: Record<string, string> = {
   "room-velvet.jpg": "roomVelvet",
 };
 
-export const POSTERS: Record<string, { background: string; width: number; height: number; variant: string }> = {
+export type PosterSpec = {
+  background: string; width: number; height: number; variant: string;
+  headline?: string; accent?: string; detail?: string;
+};
+export const POSTERS: Record<string, PosterSpec> = {
   "sex-tomb-x.png": { background: "velvetWide", width: 1600, height: 900, variant: "wide" },
   "sex-tomb-square.png": { background: "velvetWide", width: 1080, height: 1080, variant: "square" },
   "sex-tomb-story.png": { background: "velvetPortrait", width: 1080, height: 1920, variant: "story" },
   "sex-tomb-proof.png": { background: "proof", width: 1080, height: 1080, variant: "proof" },
   "sex-tomb-redroom.png": { background: "redDoor", width: 1600, height: 900, variant: "redroom" },
+  "sex-tomb-testnet.png": { background: "afterHours", width: 1600, height: 900, variant: "quote", headline: "THE CURTAIN RISES", accent: "ON TESTNET.", detail: "Valueless rehearsal first. No real deposits." },
+  "sex-tomb-target.png": { background: "roomNeon", width: 1080, height: 1080, variant: "quote", headline: "A TARGET IS", accent: "NOT A PROMISE.", detail: "0.001 ETH is a design objective, never a guarantee." },
+  "sex-tomb-liquidity.png": { background: "roomMoon", width: 1080, height: 1080, variant: "quote", headline: "LIQUIDITY", accent: "BEFORE HYPE.", detail: "Depth, pricing and refunds come before attention." },
+  "sex-tomb-shortcuts.png": { background: "roomVelvet", width: 1080, height: 1920, variant: "quote", headline: "NO SHORTCUTS", accent: "TO OPENING NIGHT.", detail: "Testnet. Audit. Legal review. Then a decision." },
 };
 
 export function renderPosterSvg(name: string): string | null {
@@ -39,7 +47,13 @@ export function renderPosterSvg(name: string): string | null {
   const footer = `<text x="${x}" y="${footerY}" fill="#ff9ca6" font-size="${wide ? 23 : 20}" font-family="DejaVu Sans" font-weight="bold">CONCEPT · NOT LIVE · VERY HIGH RISK</text>
     <text x="${x}" y="${footerY + 35}" fill="#d7c2be" font-size="${wide ? 19 : 16}" font-family="DejaVu Sans">On Robinhood Chain · Not affiliated with Robinhood Markets</text>`;
   let body;
-  if (variant === "proof") {
+  if (variant === "quote") {
+    body = `<text x="${x}" y="${heroY}" fill="#fff1e8" font-size="${variant === "quote" && height > 1400 ? 86 : 76}" font-family="DejaVu Serif" font-weight="bold">${spec.headline ?? "SEX TOMB"}</text>
+      <text x="${x}" y="${heroY + 104}" fill="#ff5b6b" font-size="${height > 1400 ? 82 : 74}" font-family="DejaVu Serif" font-weight="bold" font-style="italic">${spec.accent ?? ""}</text>
+      <rect x="${x}" y="${heroY + 132}" width="${Math.min(width - x * 2, 760)}" height="3" fill="#d7ae68"/>
+      <text x="${x}" y="${heroY + 218}" fill="#fff1e8" font-size="30" font-family="DejaVu Sans">Sex Tomb · Independent DeFi concept</text>
+      <text x="${x}" y="${heroY + 274}" fill="#e9c47a" font-size="26" font-family="DejaVu Sans">${spec.detail ?? "No deposits. No live contracts."}</text>`;
+  } else if (variant === "proof") {
     body = `<text x="${x}" y="${heroY}" fill="#fff1e8" font-size="73" font-family="DejaVu Serif" font-weight="bold">BEFORE THE PEG,</text>
       <text x="${x}" y="${heroY + 103}" fill="#ff5b6b" font-size="99" font-family="DejaVu Serif" font-weight="bold" font-style="italic">THE PROOF.</text>
       <rect x="${x}" y="${heroY + 133}" width="650" height="3" fill="#d7ae68"/>

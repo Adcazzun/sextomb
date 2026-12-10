@@ -1,0 +1,23 @@
+{
+  "network": "Robinhood Chain Testnet",
+  "chainId": 46630,
+  "rpc": "https://rpc.testnet.chain.robinhood.com",
+  "explorer": "https://explorer.testnet.chain.robinhood.com",
+  "deployer": "0xbA15A8D60eA4a53A91478d92815F121ab0198f42",
+  "deployedAt": "2026-12-10T17:47:14.408Z",
+  "warning": "Valueless test fixtures only. Not SEX, not PUSSYSHARE, not a protocol launch.",
+  "contracts": [
+    {
+      "name": "TestSexToken",
+      "symbol": "tSEX",
+      "address": "0x1B541680e16aD792Ff538D20d40bda8b02F155aD",
+      "transactionHash": "0x02af3f397338b9f6aa24052a59354cdfc4d27873eb135df4d40aefc68e56b551"
+    },
+    {
+      "name": "TestPussyShareToken",
+      "symbol": "tSHARE",
+      "address": "0x36E86c5D3304F7BbADa3C8521221b7428A1Ff941",
+      "transactionHash": "0x06d66877ba3c5e98da9bf004090fcf88af2d5a01759d354998f7d946a2aa671b"
+    }
+  ]
+}

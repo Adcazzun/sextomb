@@ -1,0 +1,24 @@
+{
+  "network": "Robinhood Chain Testnet",
+  "chainId": 46630,
+  "explorer": "https://explorer.testnet.chain.robinhood.com",
+  "warning": "Valueless rehearsal only. Candidate DEX contracts are third-party and source-unverified on the testnet explorer. Not a Sex Tomb launch.",
+  "candidate": "A",
+  "factory": "0xa0cec339C549BB10b9720744CdAfb15A21B085A9",
+  "router": "0xdd67C669F804e36F496Eb228a361A465a1DDDAac",
+  "weth": "0xFea12dfD7FA27BFf872AEA477f728099B1c71Bd4",
+  "token": "0x1B541680e16aD792Ff538D20d40bda8b02F155aD",
+  "pair": "0x77d01C31b2a9e4Ae56052674f8B177088a474Bc6",
+  "liquidityTransaction": "0x61b7bc935a4873ebdccf3e943b1ab813766f5c543d86e96b5353b8ee4b6c4228",
+  "initialSeed": {
+    "tSEX": "1.0",
+    "testETH": "0.001",
+    "targetRatio": "0.001 ETH per SEX before pool fees and price impact"
+  },
+  "verifiedAfterSeed": {
+    "reserveTSEX": "1.0",
+    "reserveWETH": "0.001",
+    "deployerLP": "0.031622776601682793",
+    "quote": "0.1 tSEX -> 0.000090661089388014 WETH (read-only; tiny pool price impact)"
+  }
+}

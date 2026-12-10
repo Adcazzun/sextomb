@@ -3,13 +3,14 @@ import path from "node:path";
 import solc from "solc";
 
 const base = process.cwd();
-const folder = path.join(base, "contracts/core");
-const sources = Object.fromEntries(
-  fs.readdirSync(folder).filter((f) => f.endsWith(".sol")).map((f) => [
-    `contracts/core/${f}`,
-    { content: fs.readFileSync(path.join(folder, f), "utf8") },
-  ]),
-);
+const sources = {};
+for (const folderName of ["core", "testnet"]) {
+  const folder = path.join(base, "contracts", folderName);
+  if (!fs.existsSync(folder)) continue;
+  for (const file of fs.readdirSync(folder).filter((f) => f.endsWith(".sol"))) {
+    sources[`contracts/${folderName}/${file}`] = { content: fs.readFileSync(path.join(folder, file), "utf8") };
+  }
+}
 const input = {
   language: "Solidity",
   sources,

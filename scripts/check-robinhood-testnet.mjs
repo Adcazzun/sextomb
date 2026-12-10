@@ -12,6 +12,11 @@ const EXPECTED = {
   router: "0xdd67C669F804e36F496Eb228a361A465a1DDDAac",
   weth: "0xFea12dfD7FA27BFf872AEA477f728099B1c71Bd4",
 };
+const ALTERNATE = {
+  factory: "0x95891978Cb7b2f68Cf1DA5830255E559F829a828",
+  router: "0x2E6adBE62B09341c39274E64B0b45E2EB61DbfFB",
+  weth: "0x7943e237c7f95da44e0301572d358911207852fa",
+};
 
 let id = 0;
 async function rpc(method, params) {
@@ -50,4 +55,17 @@ console.log(`Router WETH(): ${weth}`);
 console.log(`Factory feeToSetter(): ${feeToSetter}`);
 console.log(`Factory allPairsLength(): ${allPairsLength}`);
 if (!same(factory, EXPECTED.factory) || !same(weth, EXPECTED.weth)) throw new Error("Router does not point to the expected factory/WETH");
-console.log("Candidate check passed (code + router wiring only). Still requires source/explorer review before use.");
+console.log("Primary candidate check passed (code + router wiring only).");
+
+for (const [name, address] of [["alternate factory", ALTERNATE.factory], ["alternate router", ALTERNATE.router], ["alternate WETH", ALTERNATE.weth]]) {
+  const code = await rpc("eth_getCode", [address, "latest"]);
+  console.log(`${name}: ${address} · ${(code.length - 2) / 2} code bytes`);
+  if (code === "0x") throw new Error(`${name} has no code at ${address}`);
+}
+const altFactory = addressFromWord(await rpc("eth_call", [{ to: ALTERNATE.router, data: "0xc45a0155" }, "latest"]));
+const altWeth = addressFromWord(await rpc("eth_call", [{ to: ALTERNATE.router, data: "0xad5c4648" }, "latest"]));
+console.log(`Alternate router factory(): ${altFactory}`);
+console.log(`Alternate router WETH(): ${altWeth}`);
+if (!same(altFactory, ALTERNATE.factory) || !same(altWeth, ALTERNATE.weth)) throw new Error("Alternate router wiring mismatch");
+console.log("Alternate candidate also has code and coherent router wiring.");
+console.log("Neither candidate is source-verified on the testnet explorer. Do not endorse or fund either without provenance review.");

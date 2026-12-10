@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DOCUMENTS, GENESIS_POOLS, GENESIS_THRESHOLDS, LAUNCH_STEPS, PARAMS, TOKENS } from "../src/lib/content";
 import { DEX_DECISION, FUTURE_YIELD_DOC, LAUNCH_GATES, LAUNCH_READINESS_DOC } from "../src/lib/launch";
-import { ROBINHOOD_TESTNET, TESTNET_V2_CANDIDATE } from "../src/lib/chain";
+import { ROBINHOOD_TESTNET, TESTNET_DEPLOYER, TESTNET_REHEARSAL, TESTNET_V2_ALTERNATE, TESTNET_V2_CANDIDATE } from "../src/lib/chain";
 
 test("launch specification has five pools with 10 ETH min and 100 ETH max", () => {
   assert.equal(GENESIS_POOLS.length, 5);
@@ -16,14 +16,25 @@ test("launch gates are unique and do not claim the protocol is ready", () => {
   assert.equal(LAUNCH_GATES.length, 8);
   assert.equal(new Set(LAUNCH_GATES.map((g) => g.code)).size, 8);
   const lpGate = LAUNCH_GATES.find((g) => g.code === "GATE-02");
-  assert.ok(lpGate?.current.includes("third-party V2 factory/router"));
+  assert.ok(lpGate?.current.includes("Two third-party V2 pairs"));
   assert.ok(lpGate?.requirement.includes("check-robinhood-testnet.mjs"));
   assert.equal(ROBINHOOD_TESTNET.chainId, 46630);
+  assert.match(TESTNET_DEPLOYER, /^0x[a-fA-F0-9]{40}$/);
+  assert.match(TESTNET_REHEARSAL.tSex, /^0x[a-fA-F0-9]{40}$/);
+  assert.match(TESTNET_REHEARSAL.tSexWethPair, /^0x[a-fA-F0-9]{40}$/);
+  const rehearsal = JSON.parse(readFileSync("deployments/robinhood-testnet-rehearsal.json", "utf8")) as { swap: { transactionHash: string }; withdrawal: { transactionHash: string } };
+  assert.equal(rehearsal.swap.transactionHash, TESTNET_REHEARSAL.swapTransaction);
+  assert.equal(rehearsal.withdrawal.transactionHash, TESTNET_REHEARSAL.withdrawalTransaction);
   assert.ok(DEX_DECISION.testnetStatus.includes(TESTNET_V2_CANDIDATE.factory));
   assert.ok(TESTNET_V2_CANDIDATE.status.includes("not endorsed"));
+  assert.ok(TESTNET_V2_ALTERNATE.status.includes("factory bytecode matches mainnet"));
+  assert.equal(TESTNET_V2_ALTERNATE.factoryCodeBytes, 13859);
   assert.ok(LAUNCH_READINESS_DOC.body.includes("NOT READY TO DEPLOY"));
   const deploy = readFileSync("script/Deploy.s.sol", "utf8");
   assert.ok(deploy.includes("revert PrototypeNotReady()"));
+  const mocks = readFileSync("contracts/testnet/TestTokens.sol", "utf8");
+  assert.ok(mocks.includes("block.chainid != 46630"));
+  assert.ok(readFileSync("script/DeployTestnetMocks.s.sol", "utf8").includes("block.chainid != 46630"));
 });
 
 test("initial protocol stays at three tokens and nine contiguous launch steps", () => {

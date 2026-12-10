@@ -25,9 +25,9 @@ test("all homepage scenes are served from compiled source, not from public/", as
   }
 });
 
-test("five downloadable social PNGs are generated from source artwork", async () => {
-  assert.equal(SOCIAL_ASSETS.length, 5);
-  assert.equal(Object.keys(POSTERS).length, 5);
+test("nine downloadable social PNGs are generated from source artwork", async () => {
+  assert.equal(SOCIAL_ASSETS.length, 9);
+  assert.equal(Object.keys(POSTERS).length, 9);
   for (const asset of SOCIAL_ASSETS) {
     const name = asset.path.split("/").at(-1)!;
     const response = await getArtwork(new Request(`http://localhost${asset.path}`), context(name));
@@ -49,7 +49,7 @@ test("unknown image names are rejected and brand favicon is a valid icon contain
 });
 
 test("English captions never invite deposits or guarantee a peg", () => {
-  assert.equal(SOCIAL_COPY.length, 5);
+  assert.equal(SOCIAL_COPY.length, 9);
   for (const post of SOCIAL_COPY) {
     assert.match(post.text, /no deposits/i);
     assert.match(post.text, /(not guaranteed|not a promise|not a guarantee|no guaranteed peg)/i);

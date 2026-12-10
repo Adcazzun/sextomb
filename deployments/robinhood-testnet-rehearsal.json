@@ -1,0 +1,33 @@
+{
+  "network": "Robinhood Chain Testnet",
+  "chainId": 46630,
+  "warning": "Valueless rehearsal only. Candidate DEX source is unverified on the testnet explorer.",
+  "pair": "0x77d01C31b2a9e4Ae56052674f8B177088a474Bc6",
+  "router": "0xdd67C669F804e36F496Eb228a361A465a1DDDAac",
+  "swap": {
+    "inputTSEX": "0.1",
+    "quotedWETH": "0.000090661089388014",
+    "minimumAcceptedWETH": "0.000072528871510411",
+    "transactionHash": "0xa259f3df5cd6a18dcc9a16a4a6b767b95926656723e6abf57324cb5ff2409b1a"
+  },
+  "withdrawal": {
+    "lpBps": 1000,
+    "lpBurned": "0.003162277660168279",
+    "transactionHash": "0x51381733134e23cf411fc33445072075ac55c8bbdce995c7d15f5f375910dbf0"
+  },
+  "before": {
+    "reserveTSEX": "1.0",
+    "reserveWETH": "0.001",
+    "deployerTSEX": "999999.0",
+    "deployerETHWei": "8965725740000000",
+    "deployerLP": "0.031622776601682793"
+  },
+  "after": {
+    "reserveTSEX": "0.990000000000003489",
+    "reserveWETH": "0.000818405019550791",
+    "deployerTSEX": "999999.009999999999996511",
+    "deployerETHWei": "9143274420449209",
+    "deployerLP": "0.028460498941514514"
+  },
+  "completedAt": "2026-12-10T17:59:09.695Z"
+}
